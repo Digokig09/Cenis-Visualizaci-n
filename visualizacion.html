@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Ejecutivo - CENIS | Ismerely</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="estilos_cenis.css">
+</head>
+
+<body class="animar-entrada">
+    <header class="header-cenis">
+        <div class="brand-box">
+            <img src="logo_ismerely.png" alt="Ismerely Mi Estilo de Vida" class="logo-ismerely">
+            <div>
+                <h1 class="text-xl md:text-2xl font-bold m-0">Panel Ejecutivo de Incidencias CENIS</h1>
+                <p class="text-xs text-pink-100 m-0">Consulta rápida de tendencias, montos y centros de distribución</p>
+            </div>
+        </div>
+    </header>
+
+    <div class="max-w-7xl mx-auto px-4 space-y-6">
+        <!-- Filtros -->
+        <div class="tarjeta-cenis">
+            <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
+                <h2 class="font-bold text-lg m-0">Filtros y Periodo</h2>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="setPeriodo('hoy')" class="btn-oscuro px-3 py-1.5 text-xs">Hoy</button>
+                    <button onclick="setPeriodo('semana')" class="btn-oscuro px-3 py-1.5 text-xs">Últimos 7
+                        días</button>
+                    <button onclick="setPeriodo('mes')" class="btn-oscuro px-3 py-1.5 text-xs">Este Mes</button>
+                    <button onclick="setPeriodo('todo')" class="btn-verde px-3 py-1.5 text-xs">General / Todo</button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
+                <div>
+                    <label class="block text-xs font-bold mb-1">Alcance</label>
+                    <select id="filtroTipo" onchange="onFiltroUbicacionChange()"
+                        class="w-full border-2 border-pink-100 rounded-lg p-2 text-sm bg-white">
+                        <option value="ALL">General (Todos)</option>
+                        <option value="Nacional">Nacional</option>
+                        <option value="Extranjero">Extranjero</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold mb-1">País</label>
+                    <select id="filtroPais" onchange="onFiltroUbicacionChange()"
+                        class="w-full border-2 border-pink-100 rounded-lg p-2 text-sm bg-white">
+                        <option value="ALL">Todos los países</option>
+                        <option value="México">México</option>
+                        <option value="Estados Unidos">Estados Unidos</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold mb-1">Fecha Inicio</label>
+                    <input type="date" id="fechaInicio" onchange="cargarDatos()"
+                        class="w-full border-2 border-pink-100 rounded-lg p-2 text-sm bg-white">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold mb-1">Fecha Fin</label>
+                    <input type="date" id="fechaFin" onchange="cargarDatos()"
+                        class="w-full border-2 border-pink-100 rounded-lg p-2 text-sm bg-white">
+                </div>
+            </div>
+
+            <!-- Desplegable de Selección Múltiple de Centros -->
+            <div class="multiselect-wrapper" id="wrapperMultiAlmacenes">
+                <label class="block text-xs font-bold uppercase mb-1">Centros de Distribución (selección
+                    múltiple)</label>
+                <button type="button" id="btnToggleMulti" onclick="toggleDropdownCentros()" class="multiselect-trigger">
+                    <span id="textoResumenCentros">Todos los centros disponibles (vacío = todos)</span>
+                    <span id="iconoFlechaMulti">▾</span>
+                </button>
+
+                <div id="dropdownCentros" class="multiselect-dropdown hidden">
+                    <div class="flex justify-between items-center pb-2 mb-2 border-b border-pink-100 text-xs">
+                        <span class="font-bold text-[#5a4352]">Opciones según filtro actual:</span>
+                        <div class="flex gap-3">
+                            <button type="button" onclick="seleccionarTodosCentros(true)"
+                                class="font-bold text-[#e6007e] hover:underline">Seleccionar todos</button>
+                            <button type="button" onclick="seleccionarTodosCentros(false)"
+                                class="font-bold text-slate-600 hover:underline">Limpiar</button>
+                        </div>
+                    </div>
+                    <div id="contenedorMultiAlmacenes" class="multiselect-grid"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- KPIs -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div class="tarjeta-cenis">
+                <p class="text-xs text-slate-500 uppercase font-bold">Total Cancelaciones</p>
+                <p id="kpiCancelCount" class="text-2xl font-black mt-1">0</p>
+            </div>
+            <div class="tarjeta-cenis" style="border-left-color: #e6007e;">
+                <p class="text-xs text-slate-500 uppercase font-bold">Monto Cancelado</p>
+                <p id="kpiCancelMonto" class="text-2xl font-black text-[#e6007e] mt-1">$0.00</p>
+            </div>
+            <div class="tarjeta-cenis" style="border-left-color: var(--ismerely-verde);">
+                <p class="text-xs text-slate-500 uppercase font-bold">Cambios de Pago</p>
+                <p id="kpiCambiosCount" class="text-2xl font-black mt-1">0</p>
+            </div>
+            <div class="tarjeta-cenis" style="border-left-color: var(--ismerely-verde);">
+                <p class="text-xs text-slate-500 uppercase font-bold">Monto Cambios Pago</p>
+                <p id="kpiCambiosMonto" class="text-2xl font-black text-[#6da325] mt-1">$0.00</p>
+            </div>
+        </div>
+
+        <!-- Gráficos -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="tarjeta-cenis">
+                <h3 class="font-bold mb-4">Tendencia en el Tiempo (Monto $)</h3>
+                <canvas id="chartTendencia"></canvas>
+            </div>
+            <div class="tarjeta-cenis">
+                <h3 class="font-bold mb-4">Incidencias por Centro de Distribución</h3>
+                <canvas id="chartAlmacenes"></canvas>
+            </div>
+            <div class="tarjeta-cenis md:col-span-2">
+                <h3 class="font-bold mb-4">Principales Motivos de Cancelación</h3>
+                <canvas id="chartMotivos" height="90"></canvas>
+            </div>
+        </div>
+
+        <!-- Tabla Resumen con Estilo Ismerely -->
+        <div class="tarjeta-cenis" style="border-left-color: var(--ismerely-verde);">
+            <h3 class="font-bold mb-4">Detalle Reciente Filtrado</h3>
+            <div class="overflow-x-auto">
+                <table class="tabla-ismerely text-xs">
+                    <thead>
+                        <tr>
+                            <th>Tipo</th>
+                            <th>Fecha</th>
+                            <th>Almacén</th>
+                            <th>Núm. Venta</th>
+                            <th>Detalle / Motivo</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody id="cuerpoTablaResumen"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="config.js"></script>
+    <script>
+        let charts = {};
+        let centrosMarcadosSet = new Set();
+
+        const catalogoCompleto = [
+            ...CATALOGOS.almacenes.Nacional.filter(a => a.nombre).map(a => ({ ...a, tipo: 'Nacional' })),
+            ...CATALOGOS.almacenes.Extranjero.filter(a => a.nombre).map(a => ({ ...a, tipo: 'Extranjero' }))
+        ];
+
+        function obtenerCentrosFiltradosPorUbicacion() {
+            const tipo = document.getElementById('filtroTipo').value;
+            const pais = document.getElementById('filtroPais').value;
+            return catalogoCompleto.filter(a => {
+                const pasaTipo = (tipo === 'ALL') || (a.tipo === tipo);
+                const pasaPais = (pais === 'ALL') || (a.pais === pais);
+                return pasaTipo && pasaPais;
+            });
+        }
+
+        function renderOpcionesMultiCentros() {
+            const disponibles = obtenerCentrosFiltradosPorUbicacion();
+            const nombresDisponibles = new Set(disponibles.map(d => d.nombre));
+
+            // Mantener solo las selecciones que siguen siendo válidas con el filtro actual
+            centrosMarcadosSet = new Set(Array.from(centrosMarcadosSet).filter(n => nombresDisponibles.has(n)));
+
+            const cont = document.getElementById('contenedorMultiAlmacenes');
+            if (disponibles.length === 0) {
+                cont.innerHTML = '<p class="text-xs text-slate-400 col-span-full m-0">No hay centros para esta combinación de filtros.</p>';
+            } else {
+                cont.innerHTML = disponibles.map(a => {
+                    const checked = centrosMarcadosSet.has(a.nombre);
+                    return `
+                        <label class="chip-opcion ${checked ? 'seleccionado' : ''}">
+                            <input type="checkbox" value="${a.nombre}" ${checked ? 'checked' : ''} onchange="onToggleCentroItem(this)">
+                            <span class="truncate" title="${a.nombre}">${a.nombre}</span>
+                        </label>
+                    `;
+                }).join('');
+            }
+            actualizarEtiquetaResumenCentros(disponibles.length);
+        }
+
+        function actualizarEtiquetaResumenCentros(totalDisponibles) {
+            const span = document.getElementById('textoResumenCentros');
+            if (centrosMarcadosSet.size === 0) {
+                span.innerText = `Todos los centros disponibles (${totalDisponibles})`;
+            } else if (centrosMarcadosSet.size === 1) {
+                span.innerText = Array.from(centrosMarcadosSet)[0];
+            } else {
+                span.innerText = `${centrosMarcadosSet.size} centros seleccionados`;
+            }
+        }
+
+        function onToggleCentroItem(checkbox) {
+            const label = checkbox.closest('.chip-opcion');
+            if (checkbox.checked) {
+                centrosMarcadosSet.add(checkbox.value);
+                label?.classList.add('seleccionado');
+            } else {
+                centrosMarcadosSet.delete(checkbox.value);
+                label?.classList.remove('seleccionado');
+            }
+            actualizarEtiquetaResumenCentros(obtenerCentrosFiltradosPorUbicacion().length);
+            cargarDatos();
+        }
+
+        function seleccionarTodosCentros(marcar) {
+            const disponibles = obtenerCentrosFiltradosPorUbicacion();
+            if (marcar) {
+                disponibles.forEach(d => centrosMarcadosSet.add(d.nombre));
+            } else {
+                centrosMarcadosSet.clear();
+            }
+            renderOpcionesMultiCentros();
+            cargarDatos();
+        }
+
+        function toggleDropdownCentros() {
+            const dd = document.getElementById('dropdownCentros');
+            const btn = document.getElementById('btnToggleMulti');
+            const flecha = document.getElementById('iconoFlechaMulti');
+            const estaOculto = dd.classList.toggle('hidden');
+            btn.classList.toggle('activo', !estaOculto);
+            flecha.innerText = estaOculto ? '▾' : '▴';
+        }
+
+        // Cerrar desplegable al hacer clic fuera
+        document.addEventListener('click', (e) => {
+            const wrapper = document.getElementById('wrapperMultiAlmacenes');
+            if (wrapper && !wrapper.contains(e.target)) {
+                document.getElementById('dropdownCentros').classList.add('hidden');
+                document.getElementById('btnToggleMulti').classList.remove('activo');
+                document.getElementById('iconoFlechaMulti').innerText = '▾';
+            }
+        });
+
+        function onFiltroUbicacionChange() {
+            renderOpcionesMultiCentros();
+            cargarDatos();
+        }
+
+        function setPeriodo(tipo) {
+            const hoy = new Date();
+            const fin = hoy.toISOString().split('T')[0];
+            let inicio = '';
+
+            if (tipo === 'hoy') inicio = fin;
+            if (tipo === 'semana') {
+                const d = new Date(hoy); d.setDate(d.getDate() - 7);
+                inicio = d.toISOString().split('T')[0];
+            }
+            if (tipo === 'mes') {
+                inicio = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-01`;
+            }
+            document.getElementById('fechaInicio').value = inicio;
+            document.getElementById('fechaFin').value = tipo === 'todo' ? '' : fin;
+            cargarDatos();
+        }
+
+        async function cargarDatos() {
+            const tipo = document.getElementById('filtroTipo').value;
+            const pais = document.getElementById('filtroPais').value;
+            const centrosSel = Array.from(centrosMarcadosSet);
+            const fInicio = document.getElementById('fechaInicio').value;
+            const fFin = document.getElementById('fechaFin').value;
+
+            const aplicarFiltros = (query) => {
+                if (tipo !== 'ALL') query = query.eq('tipo_almacen', tipo);
+                if (pais !== 'ALL') query = query.eq('pais', pais);
+                if (centrosSel.length > 0) query = query.in('centro_distribucion', centrosSel);
+                if (fInicio) query = query.gte('fecha', fInicio);
+                if (fFin) query = query.lte('fecha', fFin);
+                return query;
+            };
+
+            const [resCancel, resCambios] = await Promise.all([
+                aplicarFiltros(supabaseClient.from('cenis_cancelaciones').select('*')),
+                aplicarFiltros(supabaseClient.from('cenis_cambios_pago').select('*'))
+            ]);
+
+            const cancelaciones = resCancel.data || [];
+            const cambios = resCambios.data || [];
+
+            const sumCancel = cancelaciones.reduce((acc, r) => acc + Number(r.total || 0), 0);
+            const sumCambios = cambios.reduce((acc, r) => acc + Number(r.total || 0), 0);
+
+            document.getElementById('kpiCancelCount').innerText = cancelaciones.length;
+            document.getElementById('kpiCancelMonto').innerText = '$' + sumCancel.toLocaleString('es-MX', { minimumFractionDigits: 2 });
+            document.getElementById('kpiCambiosCount').innerText = cambios.length;
+            document.getElementById('kpiCambiosMonto').innerText = '$' + sumCambios.toLocaleString('es-MX', { minimumFractionDigits: 2 });
+
+            renderCharts(cancelaciones, cambios);
+            renderTablaResumen(cancelaciones, cambios);
+        }
+
+        function renderCharts(cancelaciones, cambios) {
+            const fechasSet = new Set([...cancelaciones.map(c => c.fecha), ...cambios.map(c => c.fecha)].filter(Boolean));
+            const fechas = Array.from(fechasSet).sort();
+            const dataCancelFecha = fechas.map(f => cancelaciones.filter(c => c.fecha === f).reduce((s, r) => s + Number(r.total), 0));
+            const dataCambioFecha = fechas.map(f => cambios.filter(c => c.fecha === f).reduce((s, r) => s + Number(r.total), 0));
+
+            if (charts.tendencia) charts.tendencia.destroy();
+            charts.tendencia = new Chart(document.getElementById('chartTendencia'), {
+                type: 'line',
+                data: {
+                    labels: fechas,
+                    datasets: [
+                        { label: 'Cancelaciones ($)', data: dataCancelFecha, borderColor: '#e6007e', backgroundColor: '#f49ac1', tension: 0.3 },
+                        { label: 'Cambios de Pago ($)', data: dataCambioFecha, borderColor: '#8cc63f', backgroundColor: '#8cc63f', tension: 0.3 }
+                    ]
+                }
+            });
+
+            const almacenesCount = {};
+            [...cancelaciones, ...cambios].forEach(r => {
+                if (r.centro_distribucion) {
+                    almacenesCount[r.centro_distribucion] = (almacenesCount[r.centro_distribucion] || 0) + 1;
+                }
+            });
+            if (charts.almacenes) charts.almacenes.destroy();
+            charts.almacenes = new Chart(document.getElementById('chartAlmacenes'), {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(almacenesCount),
+                    datasets: [{ label: 'Total Incidencias', data: Object.values(almacenesCount), backgroundColor: '#2b1926' }]
+                }
+            });
+
+            const motivosCount = {};
+            cancelaciones.forEach(r => {
+                if (r.motivo_cancelacion) {
+                    motivosCount[r.motivo_cancelacion] = (motivosCount[r.motivo_cancelacion] || 0) + 1;
+                }
+            });
+            if (charts.motivos) charts.motivos.destroy();
+            charts.motivos = new Chart(document.getElementById('chartMotivos'), {
+                type: 'bar',
+                options: { indexAxis: 'y' },
+                data: {
+                    labels: Object.keys(motivosCount),
+                    datasets: [{ label: 'Frecuencia', data: Object.values(motivosCount), backgroundColor: '#e6007e' }]
+                }
+            });
+        }
+
+        function renderTablaResumen(cancelaciones, cambios) {
+            const combinados = [
+                ...cancelaciones.map(r => ({ ...r, _tipo: 'Cancelación', _det: r.motivo_cancelacion })),
+                ...cambios.map(r => ({ ...r, _tipo: 'Cambio Pago', _det: r.descripcion_nota || 'Cambio de forma de pago' }))
+            ].slice(0, 50);
+
+            document.getElementById('cuerpoTablaResumen').innerHTML = combinados.map(r => `
+                <tr>
+                    <td><strong>${r._tipo}</strong></td>
+                    <td>${r.fecha || '-'}</td>
+                    <td>${r.centro_distribucion || '-'}</td>
+                    <td>${r.num_venta || '-'}</td>
+                    <td>${r._det || '-'}</td>
+                    <td><span class="badge-monto">$${Number(r.total || 0).toFixed(2)}</span></td>
+                </tr>
+            `).join('');
+        }
+
+        renderOpcionesMultiCentros();
+        cargarDatos();
+    </script>
+</body>
+
+</html>
