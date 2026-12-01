@@ -33,6 +33,7 @@ const FORMAS_PAGO_GENERALES = [
 ];
 
 const CATALOGOS = {
+    formasPagoDefault: FORMAS_PAGO_GENERALES,
     almacenes: {
         Nacional: [
             { nombre: "100- CORPORATIVO", pais: "México", limiteCancelaciones: 0, formasPago: null },
@@ -55,13 +56,13 @@ const CATALOGOS = {
             { nombre: "702 lbc(Ismerely bussines center)", pais: "Estados Unidos", limiteCancelaciones: 25, formasPago: ["EFECTIVO", "TRANSFERENCIA", "STRIPE", "TERMINAL BBVA", "SIN P. REGISTRADOS"] }
         ]
     },
-    formasPagoDefault: FORMAS_PAGO_GENERALES,
     motivosCancelacion: [
         "ERROR DE ALMACEN", "ERROR DE PRODUCTO MOSTRADOR", "ERROR DE PRODUCTO EMBAJADOR",
         "ERROR DE ID MOSTRADOR", "FONDOS INSUFICIENTES", "VALE ERRONEO", "DOBLE IMPACTO",
         "BOTÓ REGALOS", "PRODUTO DEFECTUOSO", "BONO CADUCADO", "ERROR DE PERIODO",
         "FALTA DE PRODUCTO", "PAGO DE VALE NO REFLEJADO", "ERROR DE SISTEMA",
-        "NOTAS DE PRUEBA", "PRODUCTO NO AUTORIZADO", "VALE SIN SALDO", "VALE VENCIDO", "NO EXISTE BONO"
+        "NOTAS DE PRUEBA", "PRODUCTO NO AUTORIZADO", "VALE SIN SALDO", "VALE VENCIDO",
+        "NO EXISTE BONO", "INVESTIGACIÓN EXPERIENCIA"
     ],
     responsables: [
         "EVELYN PÉREZ", "ALEJANDRINA MEZA", "CRISTINA URBINA"
@@ -172,3 +173,39 @@ document.addEventListener('click', () => {
 });
 
 document.addEventListener('DOMContentLoaded', estilizarSelectsIsmerely);
+
+function resolverAlmacenCenis(valorRaw) {
+    const raw = String(valorRaw || '').trim();
+    const norm = raw.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim().toUpperCase();
+    const todos = [
+        ...(CATALOGOS.almacenes.Nacional || []).map(a => ({ ...a, tipo_almacen: 'Nacional' })),
+        ...(CATALOGOS.almacenes.Extranjero || []).map(a => ({ ...a, tipo_almacen: 'Extranjero' }))
+    ].filter(a => a.nombre);
+
+    let match = todos.find(a => a.nombre.toUpperCase() === norm);
+    if (!match) {
+        const codeMatch = norm.match(/^(700|701|702|100|101|103|105|106|107|108|109|110|111|112|113|114)\b/);
+        if (codeMatch) {
+            match = todos.find(a => a.nombre.toUpperCase().startsWith(codeMatch[1]));
+        }
+    }
+    if (!match && (norm.includes('IRVING') || norm.includes('TEXAS') || norm.includes('LBC') || norm.includes('IBC') || norm.includes('USA'))) {
+        match = todos.find(a => a.nombre.startsWith('702'));
+    }
+
+    if (match) {
+        return {
+            nombre: match.nombre,
+            tipo_almacen: match.tipo_almacen,
+            pais: match.pais,
+            corregido: match.nombre !== raw
+        };
+    }
+
+    return {
+        nombre: raw,
+        tipo_almacen: 'Nacional',
+        pais: 'México',
+        corregido: false
+    };
+}
