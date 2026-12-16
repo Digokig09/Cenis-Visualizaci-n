@@ -16,8 +16,9 @@
         <div class="brand-box">
             <img src="logo_ismerely.png" alt="Ismerely Mi Estilo de Vida" class="logo-ismerely">
             <div>
-                <h1 class="text-xl md:text-2xl font-bold m-0">Panel Ejecutivo de Incidencias CENIS</h1>
-                <p class="text-xs text-pink-100 m-0">Consulta rápida de tendencias, montos y centros de distribución</p>
+                <h1 class="text-xl md:text-2xl font-bold m-0">Panel Ejecutivo CENIS</h1>
+                <p class="text-xs text-pink-100 m-0">Consulta rápida de ventas diarias, tendencias, montos y centros de
+                    distribución</p>
             </div>
         </div>
     </header>
@@ -28,11 +29,14 @@
             <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
                 <h2 class="font-bold text-lg m-0">Filtros y Periodo</h2>
                 <div class="flex flex-wrap gap-2">
-                    <button onclick="setPeriodo('hoy')" class="btn-oscuro px-3 py-1.5 text-xs">Hoy</button>
-                    <button onclick="setPeriodo('semana')" class="btn-oscuro px-3 py-1.5 text-xs">Últimos 7
-                        días</button>
-                    <button onclick="setPeriodo('mes')" class="btn-oscuro px-3 py-1.5 text-xs">Este Mes</button>
-                    <button onclick="setPeriodo('todo')" class="btn-verde px-3 py-1.5 text-xs">General / Todo</button>
+                    <button type="button" onclick="setPeriodo('hoy')"
+                        class="btn-oscuro px-3 py-1.5 text-xs">Hoy</button>
+                    <button type="button" onclick="setPeriodo('semana')" class="btn-oscuro px-3 py-1.5 text-xs">Últimos
+                        7 días</button>
+                    <button type="button" onclick="setPeriodo('mes')" class="btn-oscuro px-3 py-1.5 text-xs">Este
+                        Mes</button>
+                    <button type="button" onclick="setPeriodo('todo')" class="btn-verde px-3 py-1.5 text-xs">General /
+                        Todo</button>
                 </div>
             </div>
 
@@ -92,43 +96,54 @@
         </div>
 
         <!-- KPIs -->
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-            <div class="tarjeta-cenis">
-                <p class="text-xs text-slate-500 uppercase font-bold">Total Cancelaciones</p>
-                <p id="kpiCancelCount" class="text-2xl font-black mt-1">0</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div class="tarjeta-cenis min-w-0">
+                <p class="text-xs text-slate-500 uppercase font-bold truncate">Total Cancelaciones</p>
+                <p id="kpiCancelCount" class="text-xl xl:text-2xl font-black mt-1 break-words">0</p>
             </div>
-            <div class="tarjeta-cenis" style="border-left-color: #e6007e;">
-                <p class="text-xs text-slate-500 uppercase font-bold">Monto Cancelado</p>
-                <p id="kpiCancelMonto" class="text-2xl font-black text-[#e6007e] mt-1">$0.00</p>
+            <div class="tarjeta-cenis min-w-0" style="border-left-color: #e6007e;">
+                <p class="text-xs text-slate-500 uppercase font-bold truncate">Monto Cancelado</p>
+                <p id="kpiCancelMonto"
+                    class="text-lg sm:text-xl xl:text-2xl font-black text-[#e6007e] mt-1 break-words">$0.00</p>
             </div>
-            <div class="tarjeta-cenis" style="border-left-color: var(--ismerely-verde);">
-                <p class="text-xs text-slate-500 uppercase font-bold">Cambios de Pago</p>
-                <p id="kpiCambiosCount" class="text-2xl font-black mt-1">0</p>
+            <div class="tarjeta-cenis min-w-0" style="border-left-color: var(--ismerely-verde);">
+                <p class="text-xs text-slate-500 uppercase font-bold truncate">Cambios de Pago</p>
+                <p id="kpiCambiosCount" class="text-xl xl:text-2xl font-black mt-1 break-words">0</p>
             </div>
-            <div class="tarjeta-cenis" style="border-left-color: var(--ismerely-verde);">
-                <p class="text-xs text-slate-500 uppercase font-bold">Monto Cambios Pago</p>
-                <p id="kpiCambiosMonto" class="text-2xl font-black text-[#6da325] mt-1">$0.00</p>
+            <div class="tarjeta-cenis min-w-0" style="border-left-color: var(--ismerely-verde);">
+                <p class="text-xs text-slate-500 uppercase font-bold truncate">Monto Cambios Pago</p>
+                <p id="kpiCambiosMonto"
+                    class="text-lg sm:text-xl xl:text-2xl font-black text-[#6da325] mt-1 break-words">$0.00</p>
+            </div>
+            <div class="tarjeta-cenis min-w-0" style="border-left-color: var(--ismerely-oscuro);">
+                <p class="text-xs text-slate-500 uppercase font-bold truncate">Ventas Diarias</p>
+                <p id="kpiVentasCount" class="text-xl xl:text-2xl font-black mt-1 break-words">0</p>
+            </div>
+            <div class="tarjeta-cenis min-w-0" style="border-left-color: var(--ismerely-oscuro);">
+                <p class="text-xs text-slate-500 uppercase font-bold truncate">Monto Ventas Diarias</p>
+                <p id="kpiVentasMonto"
+                    class="text-lg sm:text-xl xl:text-2xl font-black text-[#2b1926] mt-1 break-words">$0.00</p>
             </div>
         </div>
 
         <!-- Gráficos -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div class="tarjeta-cenis">
+            <div class="tarjeta-cenis min-w-0">
                 <h3 class="font-bold mb-4">Tendencia en el Tiempo (Monto $)</h3>
                 <canvas id="chartTendencia"></canvas>
             </div>
-            <div class="tarjeta-cenis">
-                <h3 class="font-bold mb-4">Incidencias por Centro de Distribución</h3>
+            <div class="tarjeta-cenis min-w-0">
+                <h3 class="font-bold mb-4">Movimientos por Centro de Distribución</h3>
                 <canvas id="chartAlmacenes"></canvas>
             </div>
-            <div class="tarjeta-cenis md:col-span-2">
+            <div class="tarjeta-cenis min-w-0 md:col-span-2">
                 <h3 class="font-bold mb-4">Principales Motivos de Cancelación</h3>
-                <canvas id="chartMotivos" height="90"></canvas>
+                <canvas id="chartMotivos" height="100"></canvas>
             </div>
         </div>
 
         <!-- Tabla Resumen con Estilo Ismerely -->
-        <div class="tarjeta-cenis" style="border-left-color: var(--ismerely-verde);">
+        <div class="tarjeta-cenis min-w-0" style="border-left-color: var(--ismerely-verde);">
             <h3 class="font-bold mb-4">Detalle Reciente Filtrado</h3>
             <div class="overflow-x-auto">
                 <table class="tabla-ismerely text-xs">
@@ -153,6 +168,22 @@
         let charts = {};
         let centrosMarcadosSet = new Set();
 
+        function escaparHtml(valor) {
+            const entidadComilla = '&#' + '39;';
+            return String(valor ?? '')
+                .replace(/&/g, '&')
+                .replace(/</g, '<')
+                .replace(/>/g, '>')
+                .replace(/"/g, '"')
+                .replace(/\x27/g, entidadComilla);
+        }
+
+        function montoSeguro(valor) {
+            const num = Number(valor);
+            if (!Number.isFinite(num) || num < 0) return 0;
+            return Math.round(num * 100) / 100;
+        }
+
         const catalogoCompleto = [
             ...CATALOGOS.almacenes.Nacional.filter(a => a.nombre).map(a => ({ ...a, tipo: 'Nacional' })),
             ...CATALOGOS.almacenes.Extranjero.filter(a => a.nombre).map(a => ({ ...a, tipo: 'Extranjero' }))
@@ -172,7 +203,6 @@
             const disponibles = obtenerCentrosFiltradosPorUbicacion();
             const nombresDisponibles = new Set(disponibles.map(d => d.nombre));
 
-            // Mantener solo las selecciones que siguen siendo válidas con el filtro actual
             centrosMarcadosSet = new Set(Array.from(centrosMarcadosSet).filter(n => nombresDisponibles.has(n)));
 
             const cont = document.getElementById('contenedorMultiAlmacenes');
@@ -181,10 +211,11 @@
             } else {
                 cont.innerHTML = disponibles.map(a => {
                     const checked = centrosMarcadosSet.has(a.nombre);
+                    const nomSafe = escaparHtml(a.nombre);
                     return `
                         <label class="chip-opcion ${checked ? 'seleccionado' : ''}">
-                            <input type="checkbox" value="${a.nombre}" ${checked ? 'checked' : ''} onchange="onToggleCentroItem(this)">
-                            <span class="truncate" title="${a.nombre}">${a.nombre}</span>
+                            <input type="checkbox" value="${nomSafe}" ${checked ? 'checked' : ''} onchange="onToggleCentroItem(this)">
+                            <span class="truncate" title="${nomSafe}">${nomSafe}</span>
                         </label>
                     `;
                 }).join('');
@@ -236,7 +267,6 @@
             flecha.innerText = estaOculto ? '▾' : '▴';
         }
 
-        // Cerrar desplegable al hacer clic fuera
         document.addEventListener('click', (e) => {
             const wrapper = document.getElementById('wrapperMultiAlmacenes');
             if (wrapper && !wrapper.contains(e.target)) {
@@ -285,31 +315,42 @@
                 return query;
             };
 
-            const [resCancel, resCambios] = await Promise.all([
+            const [resCancel, resCambios, resVentas] = await Promise.all([
                 aplicarFiltros(supabaseClient.from('cenis_cancelaciones').select('*')),
-                aplicarFiltros(supabaseClient.from('cenis_cambios_pago').select('*'))
+                aplicarFiltros(supabaseClient.from('cenis_cambios_pago').select('*')),
+                aplicarFiltros(supabaseClient.from('cenis_ventas_diarias').select('*'))
             ]);
 
             const cancelaciones = resCancel.data || [];
             const cambios = resCambios.data || [];
+            const ventas = resVentas.data || [];
 
-            const sumCancel = cancelaciones.reduce((acc, r) => acc + Number(r.total || 0), 0);
-            const sumCambios = cambios.reduce((acc, r) => acc + Number(r.total || 0), 0);
+            const sumCancel = cancelaciones.reduce((acc, r) => acc + montoSeguro(r.total), 0);
+            const sumCambios = cambios.reduce((acc, r) => acc + montoSeguro(r.total), 0);
+            const sumVentas = ventas.reduce((acc, r) => acc + montoSeguro(r.total), 0);
 
             document.getElementById('kpiCancelCount').innerText = cancelaciones.length;
             document.getElementById('kpiCancelMonto').innerText = '$' + sumCancel.toLocaleString('es-MX', { minimumFractionDigits: 2 });
             document.getElementById('kpiCambiosCount').innerText = cambios.length;
             document.getElementById('kpiCambiosMonto').innerText = '$' + sumCambios.toLocaleString('es-MX', { minimumFractionDigits: 2 });
+            document.getElementById('kpiVentasCount').innerText = ventas.length;
+            document.getElementById('kpiVentasMonto').innerText = '$' + sumVentas.toLocaleString('es-MX', { minimumFractionDigits: 2 });
 
-            renderCharts(cancelaciones, cambios);
-            renderTablaResumen(cancelaciones, cambios);
+            renderCharts(cancelaciones, cambios, ventas);
+            renderTablaResumen(cancelaciones, cambios, ventas);
         }
 
-        function renderCharts(cancelaciones, cambios) {
-            const fechasSet = new Set([...cancelaciones.map(c => c.fecha), ...cambios.map(c => c.fecha)].filter(Boolean));
+        function renderCharts(cancelaciones, cambios, ventas) {
+            const fechasSet = new Set([
+                ...cancelaciones.map(c => c.fecha),
+                ...cambios.map(c => c.fecha),
+                ...ventas.map(v => v.fecha)
+            ].filter(Boolean));
             const fechas = Array.from(fechasSet).sort();
-            const dataCancelFecha = fechas.map(f => cancelaciones.filter(c => c.fecha === f).reduce((s, r) => s + Number(r.total), 0));
-            const dataCambioFecha = fechas.map(f => cambios.filter(c => c.fecha === f).reduce((s, r) => s + Number(r.total), 0));
+
+            const dataCancelFecha = fechas.map(f => cancelaciones.filter(c => c.fecha === f).reduce((s, r) => s + montoSeguro(r.total), 0));
+            const dataCambioFecha = fechas.map(f => cambios.filter(c => c.fecha === f).reduce((s, r) => s + montoSeguro(r.total), 0));
+            const dataVentaFecha = fechas.map(f => ventas.filter(v => v.fecha === f).reduce((s, r) => s + montoSeguro(r.total), 0));
 
             if (charts.tendencia) charts.tendencia.destroy();
             charts.tendencia = new Chart(document.getElementById('chartTendencia'), {
@@ -318,13 +359,14 @@
                     labels: fechas,
                     datasets: [
                         { label: 'Cancelaciones ($)', data: dataCancelFecha, borderColor: '#e6007e', backgroundColor: '#f49ac1', tension: 0.3 },
-                        { label: 'Cambios de Pago ($)', data: dataCambioFecha, borderColor: '#8cc63f', backgroundColor: '#8cc63f', tension: 0.3 }
+                        { label: 'Cambios de Pago ($)', data: dataCambioFecha, borderColor: '#8cc63f', backgroundColor: '#8cc63f', tension: 0.3 },
+                        { label: 'Ventas Diarias ($)', data: dataVentaFecha, borderColor: '#2b1926', backgroundColor: '#2b1926', tension: 0.3 }
                     ]
                 }
             });
 
             const almacenesCount = {};
-            [...cancelaciones, ...cambios].forEach(r => {
+            [...cancelaciones, ...cambios, ...ventas].forEach(r => {
                 if (r.centro_distribucion) {
                     almacenesCount[r.centro_distribucion] = (almacenesCount[r.centro_distribucion] || 0) + 1;
                 }
@@ -334,7 +376,7 @@
                 type: 'bar',
                 data: {
                     labels: Object.keys(almacenesCount),
-                    datasets: [{ label: 'Total Incidencias', data: Object.values(almacenesCount), backgroundColor: '#2b1926' }]
+                    datasets: [{ label: 'Total Movimientos', data: Object.values(almacenesCount), backgroundColor: '#2b1926' }]
                 }
             });
 
@@ -355,20 +397,21 @@
             });
         }
 
-        function renderTablaResumen(cancelaciones, cambios) {
+        function renderTablaResumen(cancelaciones, cambios, ventas) {
             const combinados = [
                 ...cancelaciones.map(r => ({ ...r, _tipo: 'Cancelación', _det: r.motivo_cancelacion })),
-                ...cambios.map(r => ({ ...r, _tipo: 'Cambio Pago', _det: r.descripcion_nota || 'Cambio de forma de pago' }))
-            ].slice(0, 50);
+                ...cambios.map(r => ({ ...r, _tipo: 'Cambio Pago', _det: r.descripcion_nota || 'Cambio de forma de pago' })),
+                ...ventas.map(r => ({ ...r, _tipo: 'Venta Diaria', _det: r.observaciones || (r.usuario_mostrador ? `Mostrador: ${r.usuario_mostrador}` : 'Venta diaria') }))
+            ].slice(0, 60);
 
             document.getElementById('cuerpoTablaResumen').innerHTML = combinados.map(r => `
                 <tr>
-                    <td><strong>${r._tipo}</strong></td>
-                    <td>${r.fecha || '-'}</td>
-                    <td>${r.centro_distribucion || '-'}</td>
-                    <td>${r.num_venta || '-'}</td>
-                    <td>${r._det || '-'}</td>
-                    <td><span class="badge-monto">$${Number(r.total || 0).toFixed(2)}</span></td>
+                    <td><strong>${escaparHtml(r._tipo)}</strong></td>
+                    <td>${escaparHtml(r.fecha_registro_manual || r.fecha || '-')}</td>
+                    <td>${escaparHtml(r.centro_distribucion || '-')}</td>
+                    <td>${escaparHtml(r.num_venta || '-')}</td>
+                    <td>${escaparHtml(r._det || '-')}</td>
+                    <td><span class="badge-monto">$${montoSeguro(r.total).toFixed(2)}</span></td>
                 </tr>
             `).join('');
         }
